@@ -1,5 +1,5 @@
 import axios from '@nextcloud/axios'
-import { generateOcsUrl } from '@nextcloud/router'
+import { generateOcsUrl, generateUrl } from '@nextcloud/router'
 
 const baseUrl = generateOcsUrl('/apps/opencase/api/v1')
 
@@ -457,6 +457,17 @@ export default {
 
 	async getCaseEstates(caseId) {
 		return ocsData(await axios.get(`${baseUrl}/cases/${caseId}/estates`)).estates
+	},
+
+	/**
+	 * Political treatments of a case, from the OpenAgenda app (plain JSON, not OCS).
+	 *
+	 * @param {string} caseUuid - the case UUID
+	 * @return {Promise<Array>} treatments, oldest first
+	 */
+	async getOpenAgendaTreatments(caseUuid) {
+		const url = generateUrl('/apps/openagenda/api/v1/opencase/cases/{caseId}/treatments', { caseId: caseUuid })
+		return (await axios.get(url)).data
 	},
 
 	async getEstateById(estateId) {

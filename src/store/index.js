@@ -16,6 +16,8 @@ export default createStore({
 		// Enterprise Digital Post feature (from server config: enterprise_version)
 		// Process module (from server config: feature_process-engine)
 		processEngineEnabled: loadState('opencase', 'process_engine_enabled', false),
+		// Whether the OpenAgenda app is enabled for the current user ("Politiske behandlinger" tab)
+		openAgendaEnabled: loadState('opencase', 'openagenda_enabled', false),
 		// Digital Post (from server config: feature_digital-post)
 		digitalPostEnabled: loadState('opencase', 'digital_post_enabled', false),
 		// Enterprise Datafordeler CPR (citizen) search (from server config: enterprise_version)

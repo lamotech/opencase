@@ -132,6 +132,11 @@ class PageController extends Controller {
         );
         $this->initialState->provideInitialState(
             'opencase',
+            'openagenda_enabled',
+            $this->appManager->isEnabledForUser('openagenda'),
+        );
+        $this->initialState->provideInitialState(
+            'opencase',
             'soft_delete_enabled',
             $this->configuration->getConfigValue('use_softdelete', '0') === '1',
         );

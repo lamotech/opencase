@@ -357,6 +357,9 @@ class SamlController extends Controller {
 			}
 		}
 
+		// Sync Nextcloud group memberships granted via usersystemrole privileges
+		$this->syncNextcloudGroups($user, $privilege['nextcloudGroups'] ?? []);
+
 		// Log before login attempt
 		$this->traceLogger->trace('login_attempt', [
 			'userId' => $userId,
@@ -863,7 +866,8 @@ class SamlController extends Controller {
 	 *     foelsomhed: string[],
 	 *     kle: string[],
 	 *     orgenhed: string[]
-	 *   }>
+	 *   }>,
+	 *   nextcloudGroups: string[]
 	 * }
 	 */
 	private function getUserPrivilege(array $principal): array {
@@ -903,6 +907,7 @@ class SamlController extends Controller {
 			'isProcessAdministrator' => false,
 			'grantedOrganisations'  => [],
 			'privilegeGroups'       => [],
+			'nextcloudGroups'       => [],
 		];
 
 		$privilegesXml = $principal['privileges'] ?? null;
@@ -926,6 +931,7 @@ class SamlController extends Controller {
 		$isProcessAdministrator  = false;
 		$grantedOrganisations    = [];
 		$privilegeGroups         = [];
+		$nextcloudGroups         = [];
 
 		$allGroups = $xpath->query('//bpp:PrivilegeList/PrivilegeGroup');
 		foreach ($allGroups as $group) {
@@ -1013,6 +1019,15 @@ class SamlController extends Controller {
 					// Plain Nextcloud user: gets an enabled Nextcloud account but
 					// no OpenCase roles, privilege groups or organisations.
 					$isUser = true;
+				} elseif (str_contains($text, '/roles/usersystemrole/')) {
+					// Handle other user system roles as Nextcloud groups,
+					// format: /roles/usersystemrole/<group name>/<version>
+					if (preg_match('#/roles/usersystemrole/([^/]+)/[^/]+/?$#', $text, $matches)) {
+						$groupName = trim(rawurldecode($matches[1]));
+						if ($groupName !== '' && !in_array($groupName, $nextcloudGroups, true)) {
+							$nextcloudGroups[] = $groupName;
+						}
+					}
 				}
 			}
 		}
@@ -1026,7 +1041,71 @@ class SamlController extends Controller {
 			'isProcessAdministrator'  => $isProcessAdministrator,
 			'grantedOrganisations'    => $grantedOrganisations,
 			'privilegeGroups'         => $privilegeGroups,
+			'nextcloudGroups'         => $nextcloudGroups,
 		];
+	}
+
+	/**
+	 * Sync the user's membership of Nextcloud groups granted through
+	 * /roles/usersystemrole/<group name>/# privileges.
+	 *
+	 * Groups granted this way are remembered in a user preference, so that only
+	 * groups previously added by SAML are removed when the privilege is revoked;
+	 * memberships assigned manually in Nextcloud are left untouched.
+	 *
+	 * @param string[] $groupNames
+	 */
+	private function syncNextcloudGroups(\OCP\IUser $user, array $groupNames): void {
+		$userId = $user->getUID();
+
+		// Never let a role name grant Nextcloud admin or an org_ group managed elsewhere
+		$groupNames = array_values(array_filter(
+			$groupNames,
+			fn(string $name) => $name !== 'admin' && !str_starts_with($name, 'org_')
+		));
+
+		$previous = json_decode(
+			$this->config->getUserValue($userId, 'opencase', 'saml_nextcloud_groups', '[]'),
+			true
+		);
+		if (!is_array($previous)) {
+			$previous = [];
+		}
+
+		// Remove from groups previously granted by SAML that are no longer granted
+		foreach (array_diff($previous, $groupNames) as $groupId) {
+			$group = $this->groupManager->get($groupId);
+			if ($group !== null && $group->inGroup($user)) {
+				$group->removeUser($user);
+				$this->traceLogger->trace('nextcloud_group_removed', [
+					'userId' => $userId,
+					'groupId' => $groupId,
+				]);
+			}
+		}
+
+		// Add to granted groups, creating them if needed
+		$managed = [];
+		foreach ($groupNames as $groupId) {
+			$group = $this->groupManager->get($groupId);
+			if ($group === null) {
+				$group = $this->groupManager->createGroup($groupId);
+			}
+			if ($group === null) {
+				$this->logger->warning('OpenCase: could not create Nextcloud group ' . $groupId);
+				continue;
+			}
+			$managed[] = $groupId;
+			if (!$group->inGroup($user)) {
+				$group->addUser($user);
+				$this->traceLogger->trace('nextcloud_group_added', [
+					'userId' => $userId,
+					'groupId' => $groupId,
+				]);
+			}
+		}
+
+		$this->config->setUserValue($userId, 'opencase', 'saml_nextcloud_groups', json_encode($managed));
 	}
 
 	/**

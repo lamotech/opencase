@@ -181,6 +181,7 @@ Afhængigt af sagens type og organisationens konfiguration kan følgende faner v
 | **Andre sagsbehandlere** | Tilføj kolleger, der skal deltage i sagsbehandlingen. |
 | **Adgang** | Se sagens adgangsprofil og administrer midlertidige adgange. |
 | **Sagshierarki** | Vis og administrer relationer til overordnede sager og undersager. |
+| **Politiske behandlinger** | Følg sagens behandling i politiske udvalg. Vises, når OpenAgenda er aktiveret, og sagen har politiske behandlinger. |
 | **Sagslog** | Se historikken over handlinger, der er udført på sagen. |
 
 De enkelte faner beskrives nærmere i de følgende afsnit af brugervejledningen.

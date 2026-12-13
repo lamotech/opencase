@@ -19,6 +19,7 @@ Inden OpenCase installeres skal følgende komponenter være installeret og konfi
 OpenCase understøtter:
 
 - Nextcloud **34.x**
+- Nextcloud **35.x**
 
 Det anbefales, at Nextcloud er opdateret med de seneste sikkerhedsopdateringer.
 

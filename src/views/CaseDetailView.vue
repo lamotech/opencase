@@ -251,6 +251,11 @@
 					@case-changed="refreshAfterProcessSteps" />
 			</div>
 
+			<!-- Politiske behandlinger tab (OpenAgenda) -->
+			<div v-if="activeTab === 'treatments'" class="opencase-case-detail__content">
+				<CaseTreatmentList :treatments="treatments" />
+			</div>
+
 			<!-- Ejendomme tab -->
 			<div v-if="activeTab === 'estates'" class="opencase-case-detail__content">
 				<CaseEstateList :case-id="caseData.id" @count-changed="estatesCount = $event" />
@@ -330,6 +335,7 @@ import AccountIcon from 'vue-material-design-icons/Account.vue'
 import OfficeBuildingIcon from 'vue-material-design-icons/OfficeBuilding.vue'
 import FileEyeOutlineIcon from 'vue-material-design-icons/FileEyeOutline.vue'
 import HomeCityIcon from 'vue-material-design-icons/HomeCity.vue'
+import GavelIcon from 'vue-material-design-icons/Gavel.vue'
 
 import CaseStatusBadge from '../components/CaseStatusBadge.vue'
 import DocumentList from '../components/DocumentList.vue'
@@ -357,6 +363,7 @@ import AccessRequestListView from './AccessRequestListView.vue'
 import ReminderDialog from '../components/ReminderDialog.vue'
 import ReminderList from '../components/ReminderList.vue'
 import CaseEstateList from '../components/CaseEstateList.vue'
+import CaseTreatmentList from '../components/CaseTreatmentList.vue'
 
 import api from '../services/api.js'
 import { showError, showSuccess } from '@nextcloud/dialogs'
@@ -416,6 +423,7 @@ export default {
 		AccessRequestListView,
 		HomeCityIcon,
 		CaseEstateList,
+		CaseTreatmentList,
 	},
 
 	props: {
@@ -427,7 +435,7 @@ export default {
 
 	data() {
 		const hashTab = window.location.hash.replace('#tab-', '')
-		const validCaseTabs = ['info', 'documents', 'files', 'participants', 'journalnotes', 'caseworkers', 'log', 'access', 'hierarchy', 'access_requests', 'estates', 'processes']
+		const validCaseTabs = ['info', 'documents', 'files', 'participants', 'journalnotes', 'caseworkers', 'log', 'access', 'hierarchy', 'access_requests', 'estates', 'processes', 'treatments']
 		return {
 			loading: true,
 			activeTab: validCaseTabs.includes(hashTab) ? hashTab : 'info',
@@ -440,6 +448,7 @@ export default {
 			accessRequestsCount: null,
 			hasHierarchy: false,
 			estatesCount: null,
+			treatments: [],
 			processesCount: null,
 			showReminderDialog: false,
 			journalNotes: [],
@@ -499,6 +508,9 @@ export default {
 			}
 			if (this.estatesCount) {
 				tabs.push({ id: 'estates', label: t('opencase', 'Ejendomme'), count: this.estatesCount, icon: HomeCityIcon })
+			}
+			if (this.treatments.length) {
+				tabs.push({ id: 'treatments', label: t('opencase', 'Politiske behandlinger'), count: this.treatments.length, icon: GavelIcon })
 			}
 			return tabs
 		},
@@ -579,6 +591,7 @@ export default {
 					api.getCaseReminders(this.id).then(r => { this.reminders = r }).catch(() => {}),
 					api.getCaseHierarchy(this.id).then(tree => { this.hasHierarchy = !!tree }).catch(() => {}),
 					api.getCaseEstates(this.id).then(r => { this.estatesCount = r.length }).catch(() => {}),
+					this.loadTreatments(),
 				])
 			} catch (e) {
 				showError(t('opencase', 'Kunne ikke indlæse sagen'))
@@ -587,6 +600,19 @@ export default {
 			}
 			if (this.aiEnabled) {
 				api.getFavoriteAiPrompts('case').then(p => { this.favoriteAiPrompts = p }).catch(() => {})
+			}
+		},
+
+		// Political treatments from OpenAgenda; the tab is only shown when there are any.
+		async loadTreatments() {
+			this.treatments = []
+			const uuid = this.$store.state.currentCase?.uuid
+			if (!this.$store.state.openAgendaEnabled || !uuid) return
+			try {
+				const result = await api.getOpenAgendaTreatments(uuid)
+				this.treatments = Array.isArray(result) ? result : []
+			} catch (e) {
+				// No access, case unknown to OpenAgenda, or OpenAgenda unavailable: hide the tab
 			}
 		},
 

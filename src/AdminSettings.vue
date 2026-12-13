@@ -427,6 +427,12 @@
 						</tr>
 					</tbody>
 				</table>
+
+				<div class="opencase-nextcloud-groups-info">
+					<p>{{ t('opencase', 'Ekstra roller til Nextcloud-grupper kan oprettes som brugersystemroller i Fælleskommunalt Administrationsmodul. Ved login tilføjes brugeren til en Nextcloud-gruppe med samme navn som rollen, og fjernes igen fra gruppen, når rollen fjernes. Gruppen oprettes automatisk, hvis den ikke findes. Rollenavnet "admin" og rollenavne, der starter med "org_", kan ikke anvendes.') }}</p>
+					<p>{{ t('opencase', 'Eksempel for sagsbehandlere i OpenAgenda:') }}</p>
+					<code>http://{{ domain }}/roles/usersystemrole/openagenda_caseworkers/1</code>
+				</div>
 			</NcSettingsSection>
 
 
@@ -3365,6 +3371,14 @@ export default {
 
 .opencase-roles-table tbody tr:hover {
 	background-color: var(--color-background-hover, #f0f0f0);
+}
+
+.opencase-nextcloud-groups-info {
+	margin-top: 16px;
+}
+
+.opencase-nextcloud-groups-info p {
+	margin-bottom: 8px;
 }
 
 .opencase-prerequisites {

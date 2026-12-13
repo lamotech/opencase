@@ -989,6 +989,8 @@ OC.L10N.register(
         "Lokation": "Location",
         "Lukket": "Closed",
         "Læsebruger": "Read-only user",
+        "Ekstra roller til Nextcloud-grupper kan oprettes som brugersystemroller i Fælleskommunalt Administrationsmodul. Ved login tilføjes brugeren til en Nextcloud-gruppe med samme navn som rollen, og fjernes igen fra gruppen, når rollen fjernes. Gruppen oprettes automatisk, hvis den ikke findes. Rollenavnet \"admin\" og rollenavne, der starter med \"org_\", kan ikke anvendes.": "Extra roles for Nextcloud groups can be created as user system roles in the Joint Municipal Administration Module. At login the user is added to a Nextcloud group with the same name as the role, and removed from the group again when the role is removed. The group is created automatically if it does not exist. The role name \"admin\" and role names starting with \"org_\" cannot be used.",
+        "Eksempel for sagsbehandlere i OpenAgenda:": "Example for case workers in OpenAgenda:",
         "Mailbokse": "Mailboxes",
         "Manglende sagsnummer.": "Missing case number.",
         "Manuelt tildelte sager": "Manually assigned cases",

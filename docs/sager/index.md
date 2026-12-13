@@ -54,6 +54,12 @@ Organiser relaterede sager ved at oprette overordnede sager og undersager.
 
 ➡️ [Sagshierarki](sagshierarki/)
 
+### Politiske behandlinger
+
+Se, hvornår og i hvilke udvalg sagen behandles politisk, og hvad der er besluttet.
+
+➡️ [Politiske behandlinger](politiske-behandlinger/)
+
 ---
 
 ## Sagens livscyklus
